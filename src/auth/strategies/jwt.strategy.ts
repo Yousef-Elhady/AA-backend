@@ -5,13 +5,8 @@ import {
 } from '@nestjs/common';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { AccessTokenPayload } from '../../tokens/interfaces/token-payload.interface';
 import { UsersService } from '../../users/users.service';
-
-export interface JwtPayload {
-  sub: number;
-  email: string;
-  role: string;
-}
 
 @Injectable()
 export class JwtStrategy extends PassportStrategy(Strategy) {
@@ -19,11 +14,18 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: process.env.JWT_SECRET || 'your_super_secret_key',
+      secretOrKey:
+        process.env.JWT_ACCESS_SECRET ??
+        process.env.JWT_SECRET ??
+        'PlaceHolder until we use real env vars',
     });
   }
 
-  async validate(payload: JwtPayload) {
+  async validate(payload: AccessTokenPayload) {
+    if (payload.type !== 'access') {
+      throw new UnauthorizedException('Invalid token type');
+    }
+
     const user = await this.usersService.findById(payload.sub);
 
     if (!user) {
@@ -34,7 +36,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new ForbiddenException('Account has been disabled');
     }
 
-    const { passwordHash, refreshToken, ...safeUser } = user;
+    const { passwordHash: _, ...safeUser } = user;
     return safeUser;
   }
 }

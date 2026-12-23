@@ -13,8 +13,8 @@ export class UsersService {
     private readonly usersRepository: Repository<User>,
   ) {}
 
-  async createUser(signupDto: SignUpDto) {
-    const newUser = await this.usersRepository.create({
+  async createUser(signupDto: SignUpDto): Promise<User> {
+    const newUser = this.usersRepository.create({
       facultyId: 1, // should search db to find college id;
       email: signupDto.email,
       fullName: signupDto.username,
@@ -24,7 +24,7 @@ export class UsersService {
       passwordHash: signupDto.password,
       dataRelated: null,
     });
-    await this.usersRepository.save(newUser);
+    return this.usersRepository.save(newUser);
   }
 
   async findByEmail(email: string): Promise<User | null> {
