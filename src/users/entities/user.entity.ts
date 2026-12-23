@@ -8,10 +8,6 @@ import {
 import { UserType } from '../enums/user-type.enum';
 import { UserRole } from '../enums/user-role.enum';
 
-
-
-
-
 @Entity('users')
 export class User {
   @PrimaryGeneratedColumn({ name: 'user_id' })

@@ -32,11 +32,11 @@ export class UsersService {
     return this.usersRepository.findOneBy({ email: normalizedEmail });
   }
 
-  async findById(id:number) :Promise<User | null> {
-    return this.usersRepository.findOneBy({userId: id});
+  async findById(id: number): Promise<User | null> {
+    return this.usersRepository.findOneBy({ userId: id });
   }
 
   //Promise< number>
-  // should put this function in college service 
-//   async findCollegeId(collegeName: string) {}
+  // should put this function in college service
+  //   async findCollegeId(collegeName: string) {}
 }
