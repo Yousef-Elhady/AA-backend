@@ -31,9 +31,10 @@ export class AuthService {
 
     const newFormattedEmail = signupDto.email.toLowerCase().trim();
     const user = await this.usersService.createUser({
-      ...signupDto,
-      password: hashedPassword,
+      facultyId: signupDto.facultyId,
       email: newFormattedEmail,
+      name: signupDto.name,
+      passwordHash: hashedPassword,
     });
 
     const { tokens } = await this.refreshTokenService.createSession(user);

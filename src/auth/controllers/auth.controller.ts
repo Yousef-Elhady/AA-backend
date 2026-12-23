@@ -12,6 +12,9 @@ import { RefreshTokenDto } from '../dto/refresh-token.dto';
 import { SignUpDto } from '../dto/signup.dto';
 import { JwtAuthGuard } from '../guards/jwt-auth.guard';
 import { AuthService } from '../services/auth.service';
+import { Roles } from '../decorators/roles.decorator';
+import { UserRole } from '../../users/enums/user-role.enum';
+import { RolesGuard } from '../guards/roles.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -40,9 +43,10 @@ export class AuthController {
     return this.authService.logout(refreshTokenDto);
   }
 
-  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   @Post('logout-all')
+  @Roles(UserRole.STUDENT)
+  @UseGuards(JwtAuthGuard, RolesGuard)
   logoutAll(@CurrentUser('userId') userId: number) {
     return this.authService.logoutAll(userId);
   }

@@ -13,14 +13,14 @@ export class User {
   @PrimaryGeneratedColumn({ name: 'user_id' })
   userId!: number;
 
-  @Column({ name: 'faculty_id', type: 'int', nullable: true })
-  facultyId!: number | null;
+  @Column({ name: 'faculty_id', type: 'int'})
+  facultyId!: number ;
 
   @Column({ type: 'varchar', unique: true })
   email!: string;
 
-  @Column({ name: 'full_name', type: 'varchar' })
-  fullName!: string;
+  @Column({ name: 'name', type: 'varchar' })
+  name!: string;
 
   @Column({ name: 'is_foreign', type: 'boolean', default: false })
   isForeign!: boolean;

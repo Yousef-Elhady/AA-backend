@@ -1,6 +1,7 @@
 import {
   IsEmail,
   IsNotEmpty,
+  IsNumber,
   IsString,
   Matches,
   MaxLength,
@@ -10,18 +11,19 @@ import {
 export class SignUpDto {
   @IsString()
   @IsNotEmpty()
-  @Matches(/^[a-zA-Z0-9_]+$/, {
-    message: 'Username can only contain letters, numbers, and underscores',
+  @MaxLength(100)
+  @Matches(/^[a-zA-Z ]+$/, {
+    message: 'Name can only contain letters and spaces',
   })
-  username!: string;
+  name!: string;
 
   @IsEmail()
   @IsNotEmpty()
   email!: string;
 
-  @IsString()
+  @IsNumber()
   @IsNotEmpty()
-  college!: string;
+  facultyId!: number;
 
   @IsString()
   @IsNotEmpty()

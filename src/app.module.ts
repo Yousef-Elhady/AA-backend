@@ -23,6 +23,13 @@ import * as Joi from 'joi';
         DB_NAME: Joi.string().required(),
         DB_USERNAME: Joi.string().required(),
         DB_PASSWORD: Joi.string().required(),
+
+        JWT_ACCESS_SECRET: Joi.string().required(),
+        JWT_ACCESS_TTL_SECONDS: Joi.number().required(),
+        JWT_REFRESH_SECRET: Joi.string().required(),
+        JWT_REFRESH_TTL_SECONDS: Joi.number().required(),
+
+
       })
     }),
     TypeOrmModule.forRootAsync({

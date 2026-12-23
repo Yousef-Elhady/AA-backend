@@ -6,6 +6,7 @@ import {
   AccessTokenPayload,
   RefreshTokenPayload,
 } from './interfaces/token-payload.interface';
+import { ConfigService } from '@nestjs/config';
 
 export type JwtUserClaims = Pick<User, 'userId' | 'email' | 'role'>;
 
@@ -14,32 +15,33 @@ const DEFAULT_REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
 
 @Injectable()
 export class TokensService {
-  constructor(private readonly jwtService: JwtService) {}
+  constructor(
+    private readonly jwtService: JwtService,
+    private readonly configService: ConfigService,
+  ) {}
 
   get accessTokenTtlSeconds(): number {
-    const parsed = Number(process.env.JWT_ACCESS_TTL_SECONDS);
-    return Number.isFinite(parsed) && parsed > 0
-      ? parsed
-      : DEFAULT_ACCESS_TTL_SECONDS;
+    return this.configService.getOrThrow<number>(
+      'JWT_ACCESS_TTL_SECONDS',
+    );
   }
 
   get refreshTokenTtlSeconds(): number {
-    const parsed = Number(process.env.JWT_REFRESH_TTL_SECONDS);
-    return Number.isFinite(parsed) && parsed > 0
-      ? parsed
-      : DEFAULT_REFRESH_TTL_SECONDS;
+    return this.configService.getOrThrow<number>(
+      'JWT_REFRESH_TTL_SECONDS',
+    );
   }
 
   private get accessSecret(): string {
-    return (
-      process.env.JWT_ACCESS_SECRET ??
-      process.env.JWT_SECRET ??
-      'PlaceHolder until we use real env vars'
+    return this.configService.getOrThrow<string>(
+      'JWT_ACCESS_SECRET',
     );
   }
 
   private get refreshSecret(): string {
-    return process.env.JWT_REFRESH_SECRET ?? 'PlaceHolder until we use real env vars}';
+    return this.configService.getOrThrow<string>(
+      'JWT_REFRESH_SECRET',
+    );
   }
 
   async generateAccessToken(user: JwtUserClaims): Promise<string> {
