@@ -1,26 +1,27 @@
 import {
   ConflictException,
   Injectable,
-  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { PasswordService } from '../../password/password.service';
-import { SignUpDto } from '../dto/signup.dto';
+import { RefreshTokenService } from '../../tokens/refresh-token.service';
 import { UsersService } from '../../users/users.service';
 import { LoginDto } from '../dto/login.dto';
+import { RefreshTokenDto } from '../dto/refresh-token.dto';
+import { SignUpDto } from '../dto/signup.dto';
 
 @Injectable()
 export class AuthService {
   constructor(
     private readonly passwordService: PasswordService,
     private readonly usersService: UsersService,
+    private readonly refreshTokenService: RefreshTokenService,
   ) {}
 
   async signup(signupDto: SignUpDto) {
-    // first check duplicate email
-    const user = await this.usersService.findByEmail(signupDto.email);
+    const existingUser = await this.usersService.findByEmail(signupDto.email);
 
-    if (!user) {
+    if (existingUser) {
       throw new ConflictException('Email is already registered');
     }
 
@@ -28,13 +29,20 @@ export class AuthService {
       signupDto.password,
     );
 
-    const { password, email, ...userDetails } = signupDto;
-    const newFormattedEmail = signupDto.email.toLocaleLowerCase().trim();
-    this.usersService.createUser({
-      ...userDetails,
+    const newFormattedEmail = signupDto.email.toLowerCase().trim();
+    const user = await this.usersService.createUser({
+      ...signupDto,
       password: hashedPassword,
       email: newFormattedEmail,
     });
+
+    const { tokens } = await this.refreshTokenService.createSession(user);
+    const { passwordHash: _, ...safeUser } = user;
+
+    return {
+      user: safeUser,
+      ...tokens,
+    };
   }
 
   async login(loginDto: LoginDto) {
@@ -49,9 +57,33 @@ export class AuthService {
     );
 
     if (!isValidPassword) {
-      throw new UnauthorizedException('Invalid password');
+      throw new UnauthorizedException('Invalid email or password');
     }
 
-    // we will write here logic of access token
+    const { tokens } = await this.refreshTokenService.createSession(user);
+    const { passwordHash: _, ...safeUser } = user;
+
+    return {
+      user: safeUser,
+      ...tokens,
+    };
+  }
+
+  async refresh(refreshTokenDto: RefreshTokenDto) {
+    return this.refreshTokenService.rotateRefreshToken(
+      refreshTokenDto.refreshToken,
+    );
+  }
+
+  async logout(refreshTokenDto: RefreshTokenDto) {
+    await this.refreshTokenService.revokeRefreshToken(
+      refreshTokenDto.refreshToken,
+    );
+    return { message: 'Logged out successfully' };
+  }
+
+  async logoutAll(userId: number) {
+    await this.refreshTokenService.revokeAllUserSessions(userId);
+    return { message: 'Logged out from all sessions successfully' };
   }
 }
